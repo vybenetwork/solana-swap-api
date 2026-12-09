@@ -1055,22 +1055,6 @@
       history.replaceState(null, '', u.pathname + u.search + u.hash);
     } catch (e) {}
   })();
-  function logClick(dest, current, touch, cid) {
-    try {
-      var body = JSON.stringify({
-        dest_path: dest,
-        utm_source: current ? current.utm_source : SOURCE,
-        utm_medium: current ? (current.utm_medium || 'referral') : 'referral',
-        utm_campaign: current ? (current.utm_campaign || 'api-key') : 'api-key',
-        utm_content: current ? (current.utm_content || '') : (location.pathname || '/'),
-        vybe_cid: cid || '',
-        vybe_path: ''
-      });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon('https://webstats.dehghani.ca/clicks', new Blob([body], {type: 'text/plain'}));
-      }
-    } catch (err) {}
-  }
   function apply(u, current, hop) {
     var parts = (current.path && current.path.length) ? current.path.slice() : cleanPath(String(current.utm_source || SOURCE).split('/'));
     if (hop && hop !== 'vybe.fyi' && parts[parts.length - 1] !== hop) parts.push(hop);
@@ -1113,13 +1097,8 @@
       path === '/wallets' || path.indexOf('/wallets/') === 0 ||
       path === '/wallet' || path.indexOf('/wallet/') === 0
     ) return;
-    var dest = u.pathname + u.search;
-    var touch = '';
-    var cid = '';
     if (current && current.path && current.path.length) {
-      var stamped = apply(u, current, 'vybe.fyi');
-      touch = stamped.touch;
-      cid = stamped.cid;
+      apply(u, current, 'vybe.fyi');
     } else {
       if (!u.searchParams.get('utm_source')) {
         u.searchParams.set('utm_source', SOURCE);
@@ -1128,14 +1107,10 @@
       u.searchParams.delete('utm_campaign');
       u.searchParams.delete('utm_content');
       u.searchParams.delete('vybe_path');
-      cid = clientId();
+      var cid = clientId();
       if (cid && !u.searchParams.get('vybe_cid')) u.searchParams.set('vybe_cid', cid);
     }
     if (u.pathname !== path) return;
-    if (a.getAttribute('data-vybe-logged') !== '1') {
-      a.setAttribute('data-vybe-logged', '1');
-      logClick(dest, current && current.path && current.path.length ? current : null, touch, cid);
-    }
     a.href = u.toString();
   }
   function onEvent(e) {
