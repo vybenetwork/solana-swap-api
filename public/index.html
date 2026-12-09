@@ -1055,6 +1055,27 @@
       history.replaceState(null, '', u.pathname + u.search + u.hash);
     } catch (e) {}
   })();
+  // Saved straight into Supabase, so a click counts even when vybe.fyi never loads.
+  var CLICK_RPC = 'https://ocvmmkpmyzwdncpwngvm.supabase.co/rest/v1/rpc/record_web_click';
+  var SUPABASE_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jdm1ta3BteXp3ZG5jcHduZ3ZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE2OTk0NzUzNDcsImV4cCI6MjAxNTA1MTM0N30.mNm6KoG-HkFD8JsRuidPK2wpGlhC47MEVp7rl4jPwEk';
+  function logClick(dest, current, cid) {
+    try {
+      fetch(CLICK_RPC, {
+        method: 'POST',
+        keepalive: true,
+        headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: 'Bearer ' + SUPABASE_PUBLIC_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          p_dest_path: dest,
+          p_utm_source: current ? current.utm_source : SOURCE,
+          p_utm_medium: current ? (current.utm_medium || 'referral') : 'referral',
+          p_utm_campaign: current ? (current.utm_campaign || 'api-key') : 'api-key',
+          p_utm_content: current ? (current.utm_content || '') : (location.pathname || '/'),
+          p_ga_client_id: cid || '',
+          p_referrer: location.origin + location.pathname
+        })
+      }).catch(function () {});
+    } catch (err) {}
+  }
   function apply(u, current, hop) {
     var parts = (current.path && current.path.length) ? current.path.slice() : cleanPath(String(current.utm_source || SOURCE).split('/'));
     if (hop && hop !== 'vybe.fyi' && parts[parts.length - 1] !== hop) parts.push(hop);
@@ -1097,6 +1118,7 @@
       path === '/wallets' || path.indexOf('/wallets/') === 0 ||
       path === '/wallet' || path.indexOf('/wallet/') === 0
     ) return;
+    var dest = u.pathname + u.search;
     if (current && current.path && current.path.length) {
       apply(u, current, 'vybe.fyi');
     } else {
@@ -1111,6 +1133,10 @@
       if (cid && !u.searchParams.get('vybe_cid')) u.searchParams.set('vybe_cid', cid);
     }
     if (u.pathname !== path) return;
+    if (a.getAttribute('data-vybe-logged') !== '1') {
+      a.setAttribute('data-vybe-logged', '1');
+      logClick(dest, current && current.path && current.path.length ? current : null, u.searchParams.get('vybe_cid') || '');
+    }
     a.href = u.toString();
   }
   function onEvent(e) {
