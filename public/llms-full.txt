@@ -9,7 +9,7 @@ Source: https://solana-swap-api.vybenetwork.com/
 
 Solana swap API and Solana router demo: quote and build token swaps across Pump.fun, Meteora, and Raydium. An alternative to Jupiter and Titan via Vybe.
 
-VybeSwap routes
+Vybe Swap routes
 
 ## Quote and build a Solana token swap
 
@@ -19,15 +19,15 @@ Wallet balances fill the token list. Route discovery reads recent trades, and a 
 
 ### Endpoints Used:
 
-- Build Swap Transaction API `POST /v4/trading/swap`
+- Build Swap Transaction API `POST /v4/trading/swap``
 
-- Swap Quote API `GET /v4/trading/swap-quote`
+- Swap Quote API `GET /v4/trading/swap-quote``
 
-- Token Details API `GET /v4/tokens/{mintAddress}`
+- Token Details API `GET /v4/tokens/{mintAddress}``
 
-- Token Trade History API `GET /v4/trades`
+- Token Trade History API `GET /v4/trades``
 
-- Labeled Programs API `GET /v4/programs/labeled-program-accounts`
+- Labeled Programs API `GET /v4/programs/labeled-program-accounts``
 
 ### Swap quote
 
