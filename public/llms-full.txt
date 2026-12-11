@@ -1,0 +1,88 @@
+# Solana Swap API & Router
+
+> This file is the text of the site in one place. For the short index, use llms.txt.
+
+> Solana swap API and Solana router demo: quote and build token swaps across Pump.fun, Meteora, and Raydium. An alternative to Jupiter and Titan via Vybe.
+
+# Solana Swap API & Router
+Source: https://solana-swap-api.vybenetwork.com/
+
+Solana swap API and Solana router demo: quote and build token swaps across Pump.fun, Meteora, and Raydium. An alternative to Jupiter and Titan via Vybe.
+
+VybeSwap routes
+
+## Quote and build a Solana token swap
+
+Free demo of the swap endpoints. Enter two tokens and it quotes the swap, then builds the transaction for the route you keep on Pump.fun or Raydium.
+
+Wallet balances fill the token list. Route discovery reads recent trades, and a missing trades response falls back to Jupiter. You can compare those routes before you sign, then keep the route you want. A free API key on Vybe is enough to start. Paid plans raise the rate limit.
+
+### Endpoints Used:
+
+- Build Swap Transaction API `POST /v4/trading/swap`
+
+- Swap Quote API `GET /v4/trading/swap-quote`
+
+- Token Details API `GET /v4/tokens/{mintAddress}`
+
+- Token Trade History API `GET /v4/trades`
+
+- Labeled Programs API `GET /v4/programs/labeled-program-accounts`
+
+### Swap quote
+
+Quoted amount, route, and price impact for the pair and size you enter.
+
+### Built swap
+
+A transaction for the route you keep, ready for the wallet to sign.
+
+### Wallet balances
+
+SPL balances for the connected wallet, used to pick what you sell.
+
+### Route discovery
+
+Recent trades for the pair. A missing response falls back to Jupiter.
+
+Also answered here
+
+### What does a swap quote return?
+
+Quoted output, the route, and price impact for the pair and amount you enter, before you sign.
+
+### How do I get a Vybe API key?
+
+Generate an API key on Vybe. Build Swap starts on the Developer plan, the lowest paid tier.
+
+### Is Build Swap on the free plan?
+
+No. Developer is the lowest plan that includes Build Swap. The Free plan does not.
+
+## Swap Quote & Build
+
+Applied when you click Get quote or Build & sign swap.
+
+### Transaction signature
+
+Signed and sent via your browser wallet (Phantom simulates balance changes before you approve).
+
+### Quote response & route
+
+Get a quote to see Vybe swap-quote fields, the route diagram, and per-hop swapInfo details.
+
+#### Route
+
+## Routing
+
+## Confirm swap in wallet
+
+Review the amounts below. Your wallet will open automatically to sign; progress is shown underneath.
+
+### Route
+
+### Route plan steps
+
+## Route warning
+
+This market has a warning. Confirm if you still want to use it.
