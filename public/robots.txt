@@ -3,4 +3,3 @@ Allow: /
 
 Sitemap: https://solana-swap-api.vybenetwork.com/sitemap.xml
 # LLM Information: https://solana-swap-api.vybenetwork.com/llms.txt
-# LLM Full: https://solana-swap-api.vybenetwork.com/llms-full.txt
