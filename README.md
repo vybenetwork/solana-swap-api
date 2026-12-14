@@ -15,7 +15,7 @@
 
 It includes a production-ready Node.js backend and a modern frontend that integrate Vybe’s swap quote, swap build, token price, and wallet balance endpoints—explore multi-hop route diagrams, per-hop fee breakdowns, and base64 unsigned transactions ready for wallet signing.
 
-Try the live demo: [`https://solana-swap-api.vybenetwork.com`](https://solana-swap-api.vybenetwork.com?utm_source=swap-api-readme&utm_medium=referral)
+Try the live demo: [https://solana-swap-api.vybenetwork.com](https://solana-swap-api.vybenetwork.com?utm_source=swap-api-readme&utm_medium=referral)
 
 ![Solana Swap API app](screenshots/solana-swap-api-app-demo.jpg)
 
@@ -67,7 +67,7 @@ Then open **http://localhost:3000**, pick a router (Vybe, Jupiter, or Titan), se
 | `DISABLED_QUOTE_BRIDGE_HOP_COMBOS` | No | Skip quote-bridge routes for hop protocol pairs (comma-separated short keys) | `damm2-damm2`     |
 | `TUNNEL`         | No       | Set to `1` to run behind a Cloudflare Tunnel             | `1`                                    |
 
-Get your API keys at [`https://vybe.fyi/api-pricing`](https://vybe.fyi/api-pricing?utm_source=swap-api-readme&utm_medium=referral).
+Get your API keys at [https://vybe.fyi/api-pricing](https://vybe.fyi/api-pricing?utm_source=swap-api-readme&utm_medium=referral).
 
 \* `VYBE_DATA_API_KEY` is required unless `VYBE_API_KEY` is set (used as fallback for data endpoints).
 
