@@ -942,6 +942,9 @@
 (function () {
   var SOURCE = 'swap-router';
   var KEY = 'vybeDocsVisit';
+  // Set false to leave attribution params in the address bar. Clicks still add them.
+  var HIDE_URL_PARAMS = true;
+  var currentVisit = null;
   function clientId() {
     var m = document.cookie.match(/(?:^|; )_ga=GA\d+\.\d+\.([^;]+)/);
     return m ? decodeURIComponent(m[1]) : '';
@@ -953,7 +956,9 @@
     try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {}
     try {
       document.cookie = 'vybe_touch=' + encodeURIComponent(JSON.stringify(v)) + '; Domain=.vybenetwork.com; Path=/; Max-Age=2592000; SameSite=Lax';
-    } catch (e) {}
+    } catch (e) { return false; }
+    var saved = readCookie();
+    return !!(saved && saved.utm_source === v.utm_source);
   }
   function readCookie() {
     var m = document.cookie.match(/(?:^|; )vybe_touch=([^;]+)/);
@@ -1039,27 +1044,27 @@
       path: parts,
       site: SOURCE
     };
-    writeVisit(visit);
+    currentVisit = visit;
+    var cookieOk = writeVisit(visit);
+    if (HIDE_URL_PARAMS && cookieOk) {
+      try {
+        var u = new URL(location.href);
+        var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'vybe_cid', 'vybe_path'];
+        var changed = false;
+        for (var i = 0; i < keys.length; i++) {
+          if (!u.searchParams.has(keys[i])) continue;
+          u.searchParams.delete(keys[i]);
+          changed = true;
+        }
+        if (changed) history.replaceState(null, '', u.pathname + u.search + u.hash);
+      } catch (e) {}
+    }
     return visit;
   }
   function remembered() {
-    return readVisit();
+    return currentVisit || readVisit();
   }
   capture();
-  (function () {
-    try {
-      var u = new URL(location.href);
-      var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'vybe_cid', 'vybe_path'];
-      var changed = false;
-      for (var i = 0; i < keys.length; i++) {
-        if (!u.searchParams.has(keys[i])) continue;
-        u.searchParams.delete(keys[i]);
-        changed = true;
-      }
-      if (!changed) return;
-      history.replaceState(null, '', u.pathname + u.search + u.hash);
-    } catch (e) {}
-  })();
   // Saved straight into Supabase, so a click counts even when vybe.fyi never loads.
   var CLICK_RPC = 'https://ocvmmkpmyzwdncpwngvm.supabase.co/rest/v1/rpc/record_web_click';
   var SUPABASE_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jdm1ta3BteXp3ZG5jcHduZ3ZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE2OTk0NzUzNDcsImV4cCI6MjAxNTA1MTM0N30.mNm6KoG-HkFD8JsRuidPK2wpGlhC47MEVp7rl4jPwEk';
