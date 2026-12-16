@@ -982,7 +982,7 @@
   var HOPS = {
     'token-stats': 1, 'historical-trades': 1, 'ohlc': 1, 'wallet-pnl': 1,
     'top-holders': 1, 'top-traders': 1, 'swap-router': 1, 'wallet-balances': 1,
-    'defi-positions': 1, 'pyth': 1, 'docs': 1, 'vybe.fyi': 1,
+    'defi-positions': 1, 'pyth': 1, 'docs': 1, 'vybe.fyi': 1, 'vybenetwork': 1, 'wallet': 1,
     'swap-api-readme': 1, 'token-metadata-api-readme': 1, 'ohlc-api-readme': 1,
     'trades-api-readme': 1, 'trader-pnl-api-readme': 1, 'top-holders-api-readme': 1,
     'top-traders-api-readme': 1, 'balances-api-readme': 1,
@@ -1012,11 +1012,15 @@
       }
     } catch (e) {}
     var stored = readVisit() || readCookie();
+    var refKnown = refHost === 'docs.vybenetwork.com' || refHost === 'www.vybenetwork.com' || refHost === 'vybenetwork.com' || refHost === 'wallet.vybenetwork.com' || refHost === 'vybe.fyi' || refHost === 'www.vybe.fyi' || (refHost.length > 16 && refHost.slice(-16) === '.vybenetwork.com');
     var fromDocs = src === 'docs' || src.indexOf('docs/') === 0 || refHost === 'docs.vybenetwork.com';
-    var hasParams = !!(src || q.get('utm_medium') || q.get('utm_campaign') || q.get('utm_content') || q.get('vybe_cid'));
-    if (!fromDocs && !hasParams) return stored;
+    var pathParam = q.get('vybe_path') || '';
+    var hasParams = !!(src || pathParam || q.get('utm_medium') || q.get('utm_campaign') || q.get('utm_content') || q.get('vybe_cid'));
+    if (!fromDocs && !refKnown && !hasParams) return stored;
     var parts = src ? cleanPath(src.split('/')) : [];
+    if (!parts.length && pathParam) parts = cleanPath(pathParam.split(/[\/>]/));
     if (!parts.length && fromDocs) parts = ['docs'];
+    if (!parts.length && stored && stored.path && stored.path.length) parts = cleanPath(stored.path);
     if (!parts.length && stored && stored.utm_source) parts = cleanPath(String(stored.utm_source).split('/'));
     var slug = fromDocs ? ((q.get('utm_content') || docsSlug(refPath) || '').toLowerCase()) : '';
     if (slug) {
@@ -1032,7 +1036,8 @@
       utm_campaign: q.get('utm_campaign') || '',
       utm_content: '',
       vybe_cid: q.get('vybe_cid') || (stored && stored.vybe_cid) || '',
-      path: parts
+      path: parts,
+      site: SOURCE
     };
     writeVisit(visit);
     return visit;
@@ -1084,7 +1089,7 @@
     current.path = parts;
     current.utm_source = source;
     current.utm_content = '';
-    if (hop === 'docs') writeVisit(current);
+    writeVisit(current);
     u.searchParams.set('utm_source', source || SOURCE);
     u.searchParams.set('utm_medium', current.utm_medium || 'referral');
     if (current.utm_campaign) u.searchParams.set('utm_campaign', current.utm_campaign);
@@ -1098,45 +1103,59 @@
         writeVisit(current);
       }
     }
-    u.searchParams.delete('vybe_path');
+    u.searchParams.set('vybe_path', source || SOURCE);
     return {touch: '', cid: cid || ''};
+  }
+  function siteHop(host) {
+    host = String(host || '').toLowerCase();
+    if (host === location.hostname.toLowerCase()) return null;
+    if (host === 'docs.vybenetwork.com') return 'docs';
+    if (host === 'www.vybenetwork.com' || host === 'vybenetwork.com') return 'vybenetwork';
+    if (host === 'wallet.vybenetwork.com') return 'wallet';
+    if (host === 'vybe.fyi' || host === 'www.vybe.fyi') return 'vybe.fyi';
+    if (host.length > 16 && host.slice(-16) === '.vybenetwork.com') return '';
+    return null;
   }
   function rewrite(a) {
     var u;
     try { u = new URL(a.href, location.href); } catch (e) { return; }
+    var hop = siteHop(u.hostname);
+    if (hop === null) return;
     var current = remembered();
-    if (u.hostname === 'docs.vybenetwork.com') {
-      if (!current || !current.path || !current.path.length) return;
-      apply(u, current, 'docs');
+    if (hop === 'vybe.fyi') {
+      var path = u.pathname;
+      var dest = path + u.search;
+      if (current && current.path && current.path.length) {
+        apply(u, current, 'vybe.fyi');
+      } else {
+        if (!u.searchParams.get('utm_source')) {
+          u.searchParams.set('utm_source', SOURCE);
+          u.searchParams.set('utm_medium', 'referral');
+        }
+        u.searchParams.delete('utm_campaign');
+        u.searchParams.delete('utm_content');
+        if (!u.searchParams.get('vybe_path')) u.searchParams.set('vybe_path', u.searchParams.get('utm_source') || SOURCE);
+        var cid = clientId();
+        if (cid && !u.searchParams.get('vybe_cid')) u.searchParams.set('vybe_cid', cid);
+      }
+      if (u.pathname !== path) return;
+      if (a.getAttribute('data-vybe-logged') !== '1') {
+        a.setAttribute('data-vybe-logged', '1');
+        logClick(dest, current && current.path && current.path.length ? current : null, u.searchParams.get('vybe_cid') || '');
+      }
       a.href = u.toString();
       return;
     }
-    if (u.hostname !== 'vybe.fyi') return;
-    var path = u.pathname;
-    if (
-      path === '/tokens' || path.indexOf('/tokens/') === 0 ||
-      path === '/wallets' || path.indexOf('/wallets/') === 0 ||
-      path === '/wallet' || path.indexOf('/wallet/') === 0
-    ) return;
-    var dest = u.pathname + u.search;
-    if (current && current.path && current.path.length) {
-      apply(u, current, 'vybe.fyi');
-    } else {
+    if (!current || !current.path || !current.path.length) {
       if (!u.searchParams.get('utm_source')) {
         u.searchParams.set('utm_source', SOURCE);
         u.searchParams.set('utm_medium', 'referral');
+        u.searchParams.set('vybe_path', SOURCE);
+        a.href = u.toString();
       }
-      u.searchParams.delete('utm_campaign');
-      u.searchParams.delete('utm_content');
-      u.searchParams.delete('vybe_path');
-      var cid = clientId();
-      if (cid && !u.searchParams.get('vybe_cid')) u.searchParams.set('vybe_cid', cid);
+      return;
     }
-    if (u.pathname !== path) return;
-    if (a.getAttribute('data-vybe-logged') !== '1') {
-      a.setAttribute('data-vybe-logged', '1');
-      logClick(dest, current && current.path && current.path.length ? current : null, u.searchParams.get('vybe_cid') || '');
-    }
+    apply(u, current, hop);
     a.href = u.toString();
   }
   function onEvent(e) {
