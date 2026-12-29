@@ -11,14 +11,29 @@ export interface SwapClientParams {
   outputMintDecimals?: number;
 }
 
+/**
+ * Numeric hint from a JSON body: only a real number or a non-empty numeric
+ * string counts. Bare Number(value) would turn null, "" and [] into 0 and
+ * true into 1, so an "unknown" hint would be read as 0 decimals / a $1 price
+ * instead of absent.
+ */
+function parseNumericHint(value: unknown): number | undefined {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : undefined;
+  }
+  return undefined;
+}
+
 function parsePositiveUsdPrice(value: unknown): number | undefined {
-  const n = typeof value === 'number' ? value : Number(value);
-  return Number.isFinite(n) && n > 0 ? n : undefined;
+  const n = parseNumericHint(value);
+  return n != null && n > 0 ? n : undefined;
 }
 
 function parseMintDecimals(value: unknown): number | undefined {
-  const n = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(n) || n < 0 || n > 255) return undefined;
+  const n = parseNumericHint(value);
+  if (n == null || n < 0 || n > 255) return undefined;
   return Math.trunc(n);
 }
 
